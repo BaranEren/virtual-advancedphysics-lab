@@ -73,7 +73,7 @@ have the same files, so they need the fix too.
 | File | What it is | Changes here |
 | --- | --- | --- |
 | `src/core/rng.ts` | Seeded pseudo-random numbers, a stream per label, and `QuietRng`, the noise-free one of the Instructor key. | none |
-| `src/core/stats.ts` | Straight-line fits with standard errors (with and without an intercept), the error of a zero crossing, and value ± error as text. | none |
+| `src/core/stats.ts` | Straight-line fits with standard errors (with and without an intercept), the error of a zero crossing, and value ± error as text. | a value smaller than its error is written on the error's scale; points that lie exactly on a line give errors of 0 instead of the computer's rounding |
 | `src/core/storage.ts` | Browser storage that never throws. | none |
 | `src/core/peaks.ts` | Peak picking on a scanned curve, with parabolic refinement, and the width at half height. | none |
 | `src/instruments/balance.ts` | Analytical balance (0.1 mg) and top-pan balance (0.1 g, up to 4 kg). | none |
@@ -93,7 +93,7 @@ have the same files, so they need the fix too.
 | `src/ui/plot.ts` | Canvas scatter and line plot with axes, a fitted line and a hover read-out. | `Point` is defined here; there it comes from the UV-Vis bench, which is not copied |
 | `src/ui/drawers.ts` | The Quick start bar and the Introduction, Procedure and Instructor key drawers. | the Introduction's note on what differs from bench to bench names the apparatus and the instruments, not glassware and reagents |
 | `src/ui/brand.ts` | Site name and logo. | the subtitle "Virtual Physics Labs", and a logo of its own: the E with waves for its beams, on orange (`#b93f0a`) |
-| `src/styles.css` | The shared base: lines 1–595 of the file there. | the accent colour, orange for purple: `--accent` `#b93f0a` (light) and `#fb8a4a` (dark), `--accent-ink` `#2a1104` in the dark; and the look of the physics series: the `@font-face` at the top and the section "the physics look" before "top bar" |
+| `src/styles.css` | The shared base: lines 1–595 of the file there. | the accent colour, orange for purple: `--accent` `#b93f0a` (light) and `#fb8a4a` (dark), `--accent-ink` `#2a1104` in the dark; `--alert-ink`, dark text in the dark on the refusal message and the red button, which were white on amber and on light red; and the look of the physics series: the `@font-face` at the top and the section "the physics look" before "top bar" |
 | `src/main.ts` | The home page and the router. | the series, the home page's opening words, and no labs yet |
 | `index.html` | The page. | the title, and the physics logo as the icon |
 | `vite.config.ts`, `tsconfig.json`, `.gitignore` | The build. | none |

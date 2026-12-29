@@ -19,6 +19,7 @@
   --accent-ink: #ffffff;
   --warn: #a35a00;
   --bad: #b3261e;
+  --alert-ink: #ffffff; /* the text on --warn and --bad */
   --ok: #1e7a3c;
   --dye: #5a1fa8;
   --water: #e3f0f8;
@@ -47,6 +48,7 @@
     --accent-ink: #2a1104;
     --warn: #e5a54b;
     --bad: #ef7a72;
+    --alert-ink: #1d1d1f;
     --ok: #6bcf8b;
     --dye: #8a4fe0;
     --water: #2b3a44;
@@ -319,7 +321,7 @@ table.key td:first-child { color: var(--ink-2); white-space: pre-wrap; width: 45
 .drawer h4 { margin-top: 14px; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none; transition: 0.2s; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; max-width: min(560px, calc(100% - 32px)); z-index: 20; }
 .toast.show { opacity: 1; transform: translateX(-50%); }
-.toast.warn { background: var(--warn); color: #fff; }
+.toast.warn { background: var(--warn); color: var(--alert-ink); }
 
 /* ---------- pH meter */
 .phmeter .instrument { margin-top: 4px; }
@@ -576,7 +578,7 @@ button.mini { padding: 0 6px; font-size: 11px; }
 .bc-line-row input[type='number'] { width: 86px; }
 .bc-lamp { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #5d4b26; border: 1px solid var(--ink-2); }
 .bc-lamp.lit { background: #ffd23f; box-shadow: 0 0 10px #ffd23f; }
-button.fire { background: var(--bad); color: #fff; border-color: var(--bad); font-weight: 600; padding: 6px 16px; }
+button.fire { background: var(--bad); color: var(--alert-ink); border-color: var(--bad); font-weight: 600; padding: 6px 16px; }
 @media (prefers-reduced-motion: reduce) {
   .bc-prop.spin { animation: none; }
 }

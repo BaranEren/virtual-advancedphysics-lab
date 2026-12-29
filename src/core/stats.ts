@@ -10,6 +10,15 @@ export interface LineFit {
   n: number;
 }
 
+/** Below this share of the largest |y|, what is left of a value is the computer's rounding. */
+const ROUNDING = 1e-12;
+/** The sum of the squares left over by a fit: 0 when the points lie on the line and only rounding is left. */
+function leftOver(ys: number[], fitted: (i: number) => number): { ssr: number; tiny: number } {
+  const tiny = ROUNDING * ys.reduce((m, y) => Math.max(m, Math.abs(y)), 0);
+  const ssr = ys.reduce((a, y, i) => a + (y - fitted(i)) ** 2, 0);
+  return { ssr: ssr <= ys.length * tiny ** 2 ? 0 : ssr, tiny };
+}
+
 export function linearFit(xs: number[], ys: number[]): LineFit | null {
   const n = xs.length;
   if (n < 3) return null;
@@ -33,12 +42,9 @@ export function linearFit(xs: number[], ys: number[]): LineFit | null {
   }
   if (sxx === 0) return null;
   const slope = sxy / sxx;
-  const intercept = my - slope * mx;
-  let ssr = 0;
-  for (let i = 0; i < n; i++) {
-    const r = ys[i] - (intercept + slope * xs[i]);
-    ssr += r * r;
-  }
+  let intercept = my - slope * mx;
+  const { ssr, tiny } = leftOver(ys, (i) => intercept + slope * xs[i]);
+  if (ssr === 0 && Math.abs(intercept) <= tiny) intercept = 0;
   const s2 = ssr / (n - 2);
   return {
     slope,
@@ -64,8 +70,7 @@ export function originFit(xs: number[], ys: number[]): LineFit | null {
   }
   if (sxx === 0) return null;
   const slope = sxy / sxx;
-  let ssr = 0;
-  for (let i = 0; i < n; i++) ssr += (ys[i] - slope * xs[i]) ** 2;
+  const { ssr } = leftOver(ys, (i) => slope * xs[i]);
   return { slope, intercept: 0, seSlope: Math.sqrt(ssr / (n - 1) / sxx), seIntercept: 0, r2: syy > 0 ? 1 - ssr / syy : 1, n };
 }
 
@@ -91,14 +96,16 @@ function formatPMRaw(value: number, err: number): string {
   if (!Number.isFinite(value)) return '—';
   if (!(err > 0) || !Number.isFinite(err)) return value.toPrecision(4);
   const errExp = Math.floor(Math.log10(err)) - 1; // keep two digits of the error
-  const valExp = value === 0 ? 0 : Math.floor(Math.log10(Math.abs(value)));
+  // a value smaller than its error is written on the error's scale
+  const valExp = Math.floor(Math.log10(Math.max(Math.abs(value), err)));
+  const fixed = (x: number, d: number) => x.toFixed(d).replace(/^-(0\.?0*)$/, '$1');
   if (valExp >= -2 && valExp < 4) {
     const d = Math.max(0, -errExp);
-    return `${value.toFixed(d)} ± ${err.toFixed(d)}`;
+    return `${fixed(value, d)} ± ${err.toFixed(d)}`;
   }
   const scale = Math.pow(10, valExp);
   const d = Math.max(0, valExp - errExp);
-  return `(${(value / scale).toFixed(d)} ± ${(err / scale).toFixed(d)}) × 10${superscript(valExp)}`;
+  return `(${fixed(value / scale, d)} ± ${(err / scale).toFixed(d)}) × 10${superscript(valExp)}`;
 }
 
 const SUP: Record<string, string> = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
