@@ -58,9 +58,28 @@ describe('statistics', () => {
     expect(originFit([1, 2, 3], [2, 4, 6])!.slope).toBeCloseTo(2, 12);
   });
 
+  it('give no error to a line that its points lie on: what is left over is rounding', () => {
+    const xs = [0, 0.1, 0.3, 0.7, 1.1];
+    for (const [a, b] of [[0.979, 0], [1.3, 0.2], [-7e-7, 3e-7], [6.1e9, 0]]) {
+      const f = linearFit(xs, xs.map((x) => a * x + b))!;
+      expect([f.seSlope, f.seIntercept, f.r2]).toEqual([0, 0, 1]);
+      expect(f.slope / a).toBeCloseTo(1, 10);
+      if (b === 0) expect(f.intercept).toBe(0);
+      else expect(f.intercept / b).toBeCloseTo(1, 10);
+    }
+    expect(originFit(xs, xs.map((x) => 0.979 * x))!.seSlope).toBe(0);
+    expect(formatPM(0.979, 0)).toBe('0.9790');
+    // a real scatter counts, however small
+    expect(linearFit(xs, xs.map((x, i) => x + (i % 2) * 1e-9))!.seSlope).toBeGreaterThan(1e-10);
+  });
+
   it('write a value with its error to two figures', () => {
     expect(formatPM(9.8123, 0.0234)).toBe('9.812 ± 0.023');
     expect(formatPM(-1.7588e11, 2.3e8)).toBe('(−1.7588 ± 0.0023) × 10¹¹');
+    // a value smaller than its error keeps the error's scale, and no minus on a nought
+    expect(formatPM(-0.0002, 0.0637)).toBe('0.000 ± 0.064');
+    expect(formatPM(0.004, 0.0637)).toBe('0.004 ± 0.064');
+    expect(formatPM(0, 2.1e-5)).toBe('(0.0 ± 2.1) × 10⁻⁵');
   });
 
   it('find a peak and its width', () => {
